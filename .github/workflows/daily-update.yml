@@ -59,8 +59,17 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          LAST_BOT_DATE="$(git log -1 --author=agrocore-bot --format=%cd --date=format:%Y-%m-%d -- index.html 2>/dev/null || true)"
-          TODAY="$(date -u +%F)"
+          # Datas em Brasilia (22/12/2026): em UTC, um run atrasado da noite contava como o dia seguinte
+          # e bloqueava o run bom da manha (caso de 16/12/2026).
+          export TZ=America/Sao_Paulo
+          HORA="$(date +%-H)"; DIA="$(date +%u)"
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$HORA" -lt 5 ] || [ "$HORA" -ge 18 ] || [ "$DIA" -gt 5 ]; }; then
+            echo "Disparo do schedule fora da janela util (05h-18h BRT, seg-sex): $(date) -- pulando."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LAST_BOT_DATE="$(git log -1 --author=agrocore-bot --format=%cd --date=format-local:%Y-%m-%d -- index.html 2>/dev/null || true)"
+          TODAY="$(date +%F)"
           if [ "$LAST_BOT_DATE" = "$TODAY" ]; then
             echo "Ja existe commit do agrocore-bot hoje ($TODAY) -- pulando esta execucao (outro gatilho -- cron-job.org, schedule nativo ou disparo manual anterior -- ja rodou hoje). Use force=true para forcar mesmo assim."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -81,7 +90,7 @@ jobs:
         # Por isso baixamos aqui e entregamos so as linhas usadas no prompt (arroz TO, soja SC e reserva das demais UFs; ver rotina-diaria.md).
         run: |
           echo 'DADOS CONAB PRE-CARREGADOS: indisponivel nesta execucao (download falhou).' > /tmp/conab-to.txt
-          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 -o /tmp/conab-uf.txt https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalUF.txt || exit 0
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 -o /tmp/conab-uf.txt https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalUF.txt || { echo "::warning::Download da Conab falhou (curl $?) -- arroz TO, soja SC e reserva por UF ficam sem dado novo hoje"; exit 0; }
           python3 - <<'EOF'
           import csv
           rows = [[c.strip() for c in r] for r in csv.reader(open('/tmp/conab-uf.txt', encoding='latin-1'), delimiter=';')][1:]
@@ -99,6 +108,18 @@ jobs:
               open('/tmp/conab-to.txt', 'w', encoding='utf-8').write(chr(10).join(out) + chr(10))
           EOF
           cat /tmp/conab-to.txt
+      - name: Pre-carregar DERAL (atacado semanal PR - UHT, mucarela, farelo, ovo)
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        # A planilha e .xls (binario), que o WebFetch nao le. Convertida aqui e entregue como texto no prompt.
+        run: |
+          echo 'DADOS DERAL PRE-CARREGADOS: indisponivel nesta execucao (download ou leitura falhou).' > /tmp/deral.txt
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q xlrd==2.0.2
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 -o /tmp/pva.xls https://www.agricultura.pr.gov.br/system/files/publico/Precos/pva.xls \
+            && /tmp/venv/bin/python .github/scripts/deral-atacado.py /tmp/pva.xls > /tmp/deral-ok.txt \
+            && mv /tmp/deral-ok.txt /tmp/deral.txt \
+            || echo "::warning::Planilha do DERAL indisponivel ou com formato novo -- UHT, mucarela e farelo ficam sem dado novo hoje"
+          cat /tmp/deral.txt
       - name: Atualizar painel com o Claude
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
@@ -112,8 +133,29 @@ jobs:
 
           $(cat /tmp/conab-to.txt 2>/dev/null || echo 'DADOS CONAB PRE-CARREGADOS: indisponivel nesta execucao.')
 
+          $(cat /tmp/deral.txt 2>/dev/null || echo 'DADOS DERAL PRE-CARREGADOS: indisponivel nesta execucao.')
+
           Nesta execucao automatizada (CI), NAO rode ./deploy.sh nem nenhum comando de shell -- apenas pesquise e edite o index.html. A publicacao e feita por um passo separado do workflow."
+          PROMPT="$PROMPT
+
+          Data e hora desta execucao em Brasilia: $(TZ=America/Sao_Paulo date '+%d/%m/%Y (dia da semana %u, 1=segunda) %H:%M')."
           claude -p "$PROMPT" --permission-mode acceptEdits --allowedTools "WebSearch,WebFetch" 2>&1 | tee /tmp/claude-output.log
+      # Se a edicao quebrar a pagina (ex.: erro de sintaxe no seriesMap derruba todos os graficos),
+      # volta ao index.html anterior e abre Issue, em vez de publicar a pagina quebrada.
+      - name: Validar a pagina editada
+        id: valida
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if node .github/scripts/validar-painel.js index.html > /tmp/validacao.txt; then
+            cat /tmp/validacao.txt
+          else
+            cat /tmp/validacao.txt
+            git checkout -- index.html
+            { echo "A edicao automatica deixou o index.html invalido e foi descartada; o site segue com a versao anterior."; echo; echo '```'; cat /tmp/validacao.txt; echo '```'; } > /tmp/valida-body.md
+            gh issue create --title "Alerta: edicao de $(TZ=America/Sao_Paulo date +%F) descartada (pagina invalida)" --body-file /tmp/valida-body.md
+          fi
       - name: Checar se houve atualizacao real
         id: check
         if: steps.guard.outputs.skip != 'true'
@@ -153,7 +195,7 @@ jobs:
           git config user.name "agrocore-bot"
           git config user.email "bot@agrocore.local"
           git add -A
-          git commit -m "Atualizacao diaria do painel ($(date +%F))" || echo "sem mudancas"
+          git commit -m "Atualizacao diaria do painel ($(TZ=America/Sao_Paulo date +%F))" || echo "sem mudancas"
           if git push; then
             echo "push_failed=false" >> "$GITHUB_OUTPUT"
           else
@@ -183,6 +225,7 @@ jobs:
       # Publica so a pagina e o logo (desde 10/11/2026); README, prompts e scripts
       # do repositorio nao vao para o site.
       - name: Deploy (producao)
+        id: deploy
         if: steps.guard.outputs.skip != 'true'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -190,4 +233,16 @@ jobs:
         run: |
           rm -rf /tmp/site && mkdir -p /tmp/site
           cp index.html logo-agrocore.png /tmp/site/
-          netlify deploy --prod --dir=/tmp/site --message "Daily $(date +%F)"
+          for i in 1 2 3; do
+            netlify deploy --prod --dir=/tmp/site --message "Daily $(TZ=America/Sao_Paulo date +%F)" && exit 0
+            echo "Deploy falhou (tentativa $i de 3)"; sleep $((i * 20))
+          done
+          exit 1
+      - name: Alertar falha (deploy nao publicou)
+        if: failure() && steps.deploy.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Alerta: deploy da rotina diaria de $(TZ=America/Sao_Paulo date +%F) falhou" \
+            --body "O index.html do dia foi para o GitHub, mas o Netlify recusou a publicacao em 3 tentativas. O site segue com a versao anterior. Para publicar: rode o workflow deploy.yml."

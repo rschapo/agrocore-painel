@@ -15,6 +15,22 @@ Para o "porquê" em prosa mais longa, ver o histórico completo em
 
 ---
 
+## 2026-12-22 — Fontes sem CEPEA/Notícias Agrícolas direto, rotação do conteúdo e validação da página
+
+- **Fontes:** leite UHT, muçarela e farelo de soja passam ao atacado semanal do PR (SEAB-PR/DERAL), lido por um
+  passo novo do workflow (`.github/scripts/deral-atacado.py`). Futuro do boi pela Farmnews. Leite em pó fica `n/d`.
+  Indicadores CEPEA por veículos que os publicam com data. Resumo de buscador deixa de ser fonte.
+- **`rotina-diaria.md`:** nova seção no início, que prevalece sobre as regras antigas, consolidando as revisões
+  semanais (Issues #26 a #33): idade máxima de cada valor, limites de tamanho de Briefing/Alertas/Fontes,
+  bastidor da rotina só no log, hora de Brasília, status sanitário com fonte datada.
+- **`index.html`:** 370 KB → ~243 KB. Saíram fatos vencidos do Briefing e dos Alertas (parte ainda de agosto e
+  setembro), anotações internas e 40+ blocos antigos da aba Fontes.
+- **`daily-update.yml` / `watchdog.yml`:** datas em Brasília; `schedule` só entre 05h e 18h BRT; validação do
+  JavaScript e das abas antes do commit (`.github/scripts/validar-painel.js`), com descarte da edição quebrada;
+  deploy com até 3 tentativas e Issue se falhar; aviso quando Conab ou DERAL falham.
+
+---
+
 ## 2026-12-22 — Praças e fontes da tabela por UF sem o Notícias Agrícolas
 
 - **Causa:** Notícias Agrícolas em 403 para a rotina desde ~13/nov. De 12/nov a 10/dez a tabela repetiu

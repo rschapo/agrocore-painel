@@ -35,8 +35,9 @@ jobs:
       - name: Verificar se o painel foi atualizado hoje
         id: check
         run: |
-          LAST_BOT_DATE="$(git log -1 --author=agrocore-bot --format=%cd --date=format:%Y-%m-%d -- index.html 2>/dev/null || true)"
-          TODAY="$(date -u +%F)"
+          export TZ=America/Sao_Paulo
+          LAST_BOT_DATE="$(git log -1 --author=agrocore-bot --format=%cd --date=format-local:%Y-%m-%d -- index.html 2>/dev/null || true)"
+          TODAY="$(date +%F)"
           echo "Ultimo commit do agrocore-bot em index.html: $LAST_BOT_DATE (hoje: $TODAY)"
           if [ "$LAST_BOT_DATE" = "$TODAY" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -49,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TODAY="$(date -u +%F)"
+          TODAY="$(TZ=America/Sao_Paulo date +%F)"
           EXISTING="$(gh issue list --search "\"Alerta: painel nao atualizou hoje ($TODAY)\" in:title" --json number --jq 'length')"
           echo "existing=$EXISTING" >> "$GITHUB_OUTPUT"
       - name: Abrir Issue de alerta
@@ -69,5 +70,5 @@ jobs:
             echo "Para atualizar manualmente enquanto investiga: \`gh workflow run daily-update.yml -f force=true\` (ou pelo botao \"Run workflow\" na aba Actions)."
           } > /tmp/watchdog-alert.md
           gh issue create \
-            --title "Alerta: painel nao atualizou hoje ($(date -u +%F))" \
+            --title "Alerta: painel nao atualizou hoje ($(TZ=America/Sao_Paulo date +%F))" \
             --body-file /tmp/watchdog-alert.md
