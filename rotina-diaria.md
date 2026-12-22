@@ -18,6 +18,7 @@ Consolida as revisões semanais (PDCA) de novembro e dezembro, aprovadas pelo us
 |---|---|---|
 | Indicadores CEPEA: soja, milho, arroz, café, açúcar, boi | `ricoaospoucos.com.br/commodities/<item>/` (`soja-paranagua`, `milho`, `arroz`, `cafe-arabica`, `cafe-robusta`, `acucar`, `boi-gordo`), Brasil 61, Agora SP | Cite "CEPEA, via <veículo>". Se variar mais de 5% no dia, confirme em um segundo veículo |
 | Frango, suíno vivo, bezerro MS (CEPEA) | Brasil 61, SpaceMoney ou outra matéria datada | **Não** use o Rico aos Poucos nestes: lá o frango é resfriado, o suíno é carcaça e o bezerro é de SP, produtos diferentes dos do painel |
+| Carcaça suína especial (CEPEA) | `ricoaospoucos.com.br/commodities/suino/` ou Brasil 61 | Só para a relação Suíno/Boi (item 8) e para o texto. Não é o suíno vivo |
 | Etanol (CEPEA, semanal) | Portal do Agronegócio ou outra matéria com a semana explícita | |
 | Leite UHT, muçarela e farelo de soja | Bloco "DADOS DERAL PRE-CARREGADOS" no fim deste prompt | Rótulos "(atacado PR)", cadência semanal, `sem. DD–DD/mmm`. **Não** compare com as leituras antigas do CEPEA (Sudeste, Paranaguá): praça e produto mudaram |
 | Leite em pó industrial (SP) | não há fonte pública acessível | `n/d — sem fonte pública acessível`, última leitura na Observação |
@@ -46,7 +47,13 @@ Consolida as revisões semanais (PDCA) de novembro e dezembro, aprovadas pelo us
 
 **7. Gráficos.** No `seriesMap` entra só fechamento confirmado. Valor com "≈", intradia ou de agregador sem data não vira ponto; preencha depois, com a data certa.
 
-**8. Relações de troca.** Boi/Frango, Suíno/Boi, Ovos/Frango e Leite/cesta ficam `n/d — metodologia em definição`, sem data, até o usuário definir a fórmula. Não as cite como pendência todo dia.
+**8. Relações de troca (fórmula aprovada pelo usuário em 22/12/2026).** Calcule a cada edição, na tabela "Preço relativo entre proteínas":
+- **Boi / Frango** = (boi gordo em R$/@ ÷ 15) ÷ frango congelado em R$/kg, com 1 casa decimal.
+- **Suíno (carcaça) / Boi** = carcaça suína especial em R$/kg ÷ (boi gordo em R$/@ ÷ 15), com 2 casas decimais. **Nunca** use o suíno vivo aqui.
+- Arredonde só o resultado final. Mostre a conta na coluna Leitura, com os preços e a data, e comece o valor com "≈".
+- Os dois preços precisam ter a **mesma data de referência**. Se um deles não saiu no dia, use a última data em que há os dois, dentro da idade máxima do item 2; sem isso, `n/d`.
+- Os preços usados têm de ser iguais aos das outras tabelas da página na mesma data. Mantenha a legenda abaixo da tabela.
+- **Ovos/Frango** e **Leite/cesta** seguem `n/d — metodologia em definição`, sem data, até o usuário definir a fórmula. Não as cite como pendência todo dia.
 
 **9. Verificação final.** Read, Grep e Glob são permitidos e obrigatórios para conferir limites, datas e links no arquivo inteiro. Depois da edição, o workflow valida o JavaScript e as abas; se a página estiver quebrada, a edição é descartada. Termine a execução uma única vez, com um resumo só.
 

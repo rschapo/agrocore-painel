@@ -15,6 +15,14 @@ Para o "porquê" em prosa mais longa, ver o histórico completo em
 
 ---
 
+## 2026-12-22 — Fórmula das relações Boi/Frango e Suíno/Boi
+
+- Fórmula aprovada pelo usuário: tudo em R$/kg de carcaça, com a arroba do boi dividida por 15. Boi/Frango usa o
+  frango congelado; Suíno/Boi usa a carcaça suína especial (não o vivo). Os dois preços têm de ser da mesma data.
+- `rotina-diaria.md` (item 8 da revisão de 22/12 e tabela de fontes): regra de cálculo e fonte da carcaça suína.
+- `index.html`: as duas linhas deixam de ser `n/d` e a tabela ganha legenda. Saiu a frase que ainda tratava o farelo
+  de soja como não confirmado. Ovos/Frango e Leite/cesta de lácteos continuam sem fórmula.
+
 ## 2026-12-22 — Fontes sem CEPEA/Notícias Agrícolas direto, rotação do conteúdo e validação da página
 
 - **Fontes:** leite UHT, muçarela e farelo de soja passam ao atacado semanal do PR (SEAB-PR/DERAL), lido por um
