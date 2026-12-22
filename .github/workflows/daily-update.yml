@@ -74,25 +74,27 @@ jobs:
       - name: Instalar ferramentas
         if: steps.guard.outputs.skip != 'true'
         run: npm install -g @anthropic-ai/claude-code netlify-cli
-      - name: Pre-carregar Conab (preco semanal ao produtor, TO)
+      - name: Pre-carregar Conab (preco semanal ao produtor, por UF)
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         # O arquivo da Conab tem ~13 MB e passa do limite do WebFetch (10 MB); o Claude roda sem Bash.
-        # Por isso baixamos aqui e entregamos so as linhas do TO no prompt (ver rotina-diaria.md, arroz TO).
+        # Por isso baixamos aqui e entregamos so as linhas usadas no prompt (arroz TO, soja SC e reserva das demais UFs; ver rotina-diaria.md).
         run: |
           echo 'DADOS CONAB PRE-CARREGADOS: indisponivel nesta execucao (download falhou).' > /tmp/conab-to.txt
-          curl -sf --max-time 120 -o /tmp/conab-uf.txt https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalUF.txt || exit 0
+          curl -sf --retry 3 --retry-delay 20 --retry-all-errors --max-time 120 -o /tmp/conab-uf.txt https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalUF.txt || exit 0
           python3 - <<'EOF'
           import csv
           rows = [[c.strip() for c in r] for r in csv.reader(open('/tmp/conab-uf.txt', encoding='latin-1'), delimiter=';')][1:]
           want = {('ARROZ', 'LONGO FINO EM CASCA'): 50, ('SOJA', 'EM GR'): 60, ('MILHO', 'EM GR'): 60}
-          out = ['DADOS CONAB PRE-CARREGADOS (Conab, PrecosSemanalUF.txt, preco recebido pelo produtor, media do TO, semanal):']
+          out = ['DADOS CONAB PRE-CARREGADOS (Conab, PrecosSemanalUF.txt, preco recebido pelo produtor, media da UF, semanal):']
+          ufs = 'MT MS GO MG SP PR SC RS BA TO MA PA'.split()
           for (prod, cls), sc in want.items():
-              pts = sorted((int(r[5]), int(r[6]), int(r[8]), r[7], r[10]) for r in rows
-                           if len(r) > 10 and r[3] == 'TO' and r[0] == prod and r[1].startswith(cls) and r[9].startswith('PRE'))
-              for y, m, w, sem, v in pts[-3:]:
-                  kg = float(v.replace(',', '.'))
-                  out.append(f'- {prod} | semana {sem} | R$ {kg:.2f}/kg = R$ {kg*sc:.2f}/sc {sc} kg'.replace('.', ','))
+              for uf in (['TO'] if prod == 'ARROZ' else ufs):
+                  pts = sorted((int(r[5]), int(r[6]), int(r[8]), r[7], r[10]) for r in rows
+                               if len(r) > 10 and r[3] == uf and r[0] == prod and r[1].startswith(cls) and r[9].startswith('PRE'))
+                  for y, m, w, sem, v in pts[-2:]:
+                      kg = float(v.replace(',', '.'))
+                      out.append(f'- {prod} {uf} | semana {sem} | R$ {kg:.2f}/kg = R$ {kg*sc:.2f}/sc {sc} kg'.replace('.', ','))
           if len(out) > 1:
               open('/tmp/conab-to.txt', 'w', encoding='utf-8').write(chr(10).join(out) + chr(10))
           EOF

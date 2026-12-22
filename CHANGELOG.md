@@ -15,6 +15,18 @@ Para o "porquê" em prosa mais longa, ver o histórico completo em
 
 ---
 
+## 2026-12-22 — Praças e fontes da tabela por UF sem o Notícias Agrícolas
+
+- **Causa:** Notícias Agrícolas em 403 para a rotina desde ~13/nov. De 12/nov a 10/dez a tabela repetiu
+  valores antigos sem data (MG e BA desde 30/set); corrigido em parte pela rotina em 11/dez.
+- **Praças novas (decisão do usuário):** SP Ourinhos/Sorocabana e soja RS Passo Fundo (AgRural), PR Toledo
+  (DERAL), BA Oeste da Bahia (AIBA), soja SC média estadual semanal (Conab).
+- **Regras novas:** data obrigatória em valor que não seja do último dia útil; Conab como reserva única após
+  5 dias úteis; Notícias Agrícolas suspenso nesta tabela. Uso da AgRural autorizado, segundo o usuário.
+- **`daily-update.yml`:** o passo da Conab entrega soja e milho de 12 UFs e tenta o download até 4 vezes.
+
+---
+
 ## 2026-11-10 — Site publica só a página e o logo
 
 - Os workflows `deploy.yml` e `daily-update.yml` e o `deploy.sh` passam a publicar uma pasta com apenas
