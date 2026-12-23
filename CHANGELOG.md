@@ -15,6 +15,12 @@ Para o "porquê" em prosa mais longa, ver o histórico completo em
 
 ---
 
+## 2026-12-23 — Frango/Suíno passa a usar a carcaça suína
+
+- Aprovado pelo usuário: a relação dividia frango abatido por suíno **vivo** (≈ 1,55). Agora usa a carcaça suína
+  especial, como Suíno/Boi (≈ 0,95 com preços de 22/dez). Quebra de série: o valor novo não se compara com o antigo.
+- `rotina-diaria.md` (item 8 e tabela de fontes) e legenda da tabela em `index.html`. Suíno/milho continua no vivo.
+
 ## 2026-12-22 — Fórmula das relações Boi/Frango e Suíno/Boi
 
 - Fórmula aprovada pelo usuário: tudo em R$/kg de carcaça, com a arroba do boi dividida por 15. Boi/Frango usa o

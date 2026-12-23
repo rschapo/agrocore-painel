@@ -18,7 +18,7 @@ Consolida as revisões semanais (PDCA) de novembro e dezembro, aprovadas pelo us
 |---|---|---|
 | Indicadores CEPEA: soja, milho, arroz, café, açúcar, boi | `ricoaospoucos.com.br/commodities/<item>/` (`soja-paranagua`, `milho`, `arroz`, `cafe-arabica`, `cafe-robusta`, `acucar`, `boi-gordo`), Brasil 61, Agora SP | Cite "CEPEA, via <veículo>". Se variar mais de 5% no dia, confirme em um segundo veículo |
 | Frango, suíno vivo, bezerro MS (CEPEA) | Brasil 61, SpaceMoney ou outra matéria datada | **Não** use o Rico aos Poucos nestes: lá o frango é resfriado, o suíno é carcaça e o bezerro é de SP, produtos diferentes dos do painel |
-| Carcaça suína especial (CEPEA) | `ricoaospoucos.com.br/commodities/suino/` ou Brasil 61 | Só para a relação Suíno/Boi (item 8) e para o texto. Não é o suíno vivo |
+| Carcaça suína especial (CEPEA) | `ricoaospoucos.com.br/commodities/suino/` ou Brasil 61 | Só para as relações Frango/Suíno e Suíno/Boi (item 8) e para o texto. Não é o suíno vivo |
 | Etanol (CEPEA, semanal) | Portal do Agronegócio ou outra matéria com a semana explícita | |
 | Leite UHT, muçarela e farelo de soja | Bloco "DADOS DERAL PRE-CARREGADOS" no fim deste prompt | Rótulos "(atacado PR)", cadência semanal, `sem. DD–DD/mmm`. **Não** compare com as leituras antigas do CEPEA (Sudeste, Paranaguá): praça e produto mudaram |
 | Leite em pó industrial (SP) | não há fonte pública acessível | `n/d — sem fonte pública acessível`, última leitura na Observação |
@@ -49,7 +49,8 @@ Consolida as revisões semanais (PDCA) de novembro e dezembro, aprovadas pelo us
 
 **8. Relações de troca (fórmula aprovada pelo usuário em 22/12/2026).** Calcule a cada edição, na tabela "Preço relativo entre proteínas":
 - **Boi / Frango** = (boi gordo em R$/@ ÷ 15) ÷ frango congelado em R$/kg, com 1 casa decimal.
-- **Suíno (carcaça) / Boi** = carcaça suína especial em R$/kg ÷ (boi gordo em R$/@ ÷ 15), com 2 casas decimais. **Nunca** use o suíno vivo aqui.
+- **Frango / Suíno (carcaça)** = frango congelado em R$/kg ÷ carcaça suína especial em R$/kg, com 2 casas decimais (aprovado em 23/12/2026; antes usava o suíno vivo, então **não** compare com os valores antigos, perto de 1,55).
+- **Suíno (carcaça) / Boi** = carcaça suína especial em R$/kg ÷ (boi gordo em R$/@ ÷ 15), com 2 casas decimais. **Nunca** use o suíno vivo nestas relações; ele só entra na relação suíno/milho.
 - Arredonde só o resultado final. Mostre a conta na coluna Leitura, com os preços e a data, e comece o valor com "≈".
 - Os dois preços precisam ter a **mesma data de referência**. Se um deles não saiu no dia, use a última data em que há os dois, dentro da idade máxima do item 2; sem isso, `n/d`.
 - Os preços usados têm de ser iguais aos das outras tabelas da página na mesma data. Mantenha a legenda abaixo da tabela.
