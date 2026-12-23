@@ -30,6 +30,7 @@ Consolida as revisões semanais (PDCA) de novembro e dezembro, aprovadas pelo us
 **2. Idade máxima de um valor exibido.** Todo valor traz a data de referência. Passado o limite, a célula vira `n/d` e a última leitura vai para a Observação com a data (ex.: `última leitura: R$ 4,53 em 09/out`), sem variação nem seta:
 - cadência diária: 5 dias úteis; semanal: 3 semanas; mensal: 75 dias após o fim do mês de referência.
 - Na tabela por UF valem as regras próprias dela (reserva da Conab).
+- **Linhas retiradas da aba Grãos (decisão do usuário, 23/12/2026):** "Colheita & exportação de café" e "Clima grãos (EUA)" saíram da tabela "Safra, clima, logística & comércio exterior" por trazerem dados de julho a outubro. Só recrie uma delas com leitura nova, com fonte aberta e data na célula, dentro da idade máxima acima; vencida a leitura, retire a linha. A ausência delas **não** é pendência.
 
 **3. O painel é a edição do dia, não um arquivo.** O histórico fica no Git. A cada execução, **substitua** em vez de acrescentar:
 - **Briefing (até 25 KB):** "Leitura rápida" com 1 item da edição do dia e no máximo 8 temas vivos; "Análise por impacto" com 2 a 4 blocos; "Riscos" com 3 a 6 itens. Item com mais de 10 dias úteis sai ou é reescrito com dado atual. Não mantenha "Edição anterior".

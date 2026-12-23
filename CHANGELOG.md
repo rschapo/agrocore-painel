@@ -15,6 +15,11 @@ Para o "porquê" em prosa mais longa, ver o histórico completo em
 
 ---
 
+## 2026-12-23 — Aba Grãos sem as linhas vencidas de café e clima
+
+- Aprovado pelo usuário: saem "Colheita & exportação de café (BR)" e "Clima grãos (EUA)", com dados de julho a outubro.
+- `rotina-diaria.md` (item 2 da revisão de 22/12): as linhas só voltam com leitura nova, datada e dentro da idade máxima.
+
 ## 2026-12-23 — Frango/Suíno passa a usar a carcaça suína
 
 - Aprovado pelo usuário: a relação dividia frango abatido por suíno **vivo** (≈ 1,55). Agora usa a carcaça suína
